@@ -1,8 +1,8 @@
 'use client';
 
-import { motion } from 'framer-motion';
+import { motion, AnimatePresence } from 'framer-motion';
 import { Card, CardContent } from '@/components/ui/card';
-import { Star, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Star, ChevronLeft, ChevronRight, MessageSquare } from 'lucide-react';
 import { useState } from 'react';
 
 const testimonials = [
@@ -45,87 +45,157 @@ const testimonials = [
 
 export function Testimonials() {
   const [current, setCurrent] = useState(0);
+  const [direction, setDirection] = useState(0); // -1 for left, 1 for right
 
-  const next = () => setCurrent((c) => (c + 1) % testimonials.length);
-  const prev = () => setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length);
+  const next = () => {
+    setDirection(1);
+    setCurrent((c) => (c + 1) % testimonials.length);
+  };
+  
+  const prev = () => {
+    setDirection(-1);
+    setCurrent((c) => (c - 1 + testimonials.length) % testimonials.length);
+  };
+
+  const select = (index: number) => {
+    setDirection(index > current ? 1 : -1);
+    setCurrent(index);
+  };
+
+  const variants = {
+    enter: (dir: number) => ({
+      x: dir > 0 ? 100 : -100,
+      opacity: 0,
+    }),
+    center: {
+      x: 0,
+      opacity: 1,
+    },
+    exit: (dir: number) => ({
+      x: dir > 0 ? -100 : 100,
+      opacity: 0,
+    }),
+  };
 
   return (
-    <section className="py-24 bg-gray-50 dark:bg-navy-dark/50">
-      <div className="container mx-auto px-4">
+    <section className="py-28 relative overflow-hidden bg-slate-50 dark:bg-[#060814]">
+      {/* Background ambient lighting */}
+      <div className="absolute top-1/4 right-0 w-96 h-96 rounded-full bg-purple-500/5 blur-[120px]" />
+      <div className="absolute bottom-1/4 left-0 w-96 h-96 rounded-full bg-indigo-500/5 blur-[120px]" />
+
+      <div className="container mx-auto px-4 relative z-10">
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
-          className="text-center mb-16"
+          transition={{ duration: 0.6 }}
+          className="text-center mb-20"
         >
-          <h2 className="font-heading text-3xl md:text-4xl font-bold text-navy dark:text-white mb-4">
-            What Our Clients Say
+          <motion.div
+            initial={{ scale: 0.95 }}
+            whileInView={{ scale: 1 }}
+            viewport={{ once: true }}
+            className="inline-flex items-center gap-1.5 bg-indigo-500/10 border border-indigo-500/20 text-indigo-600 dark:text-indigo-400 text-xs font-bold tracking-wider uppercase px-4 py-1.5 rounded-full mb-4"
+          >
+            <MessageSquare className="w-3.5 h-3.5" />
+            Client Reviews
+          </motion.div>
+          <h2 className="font-heading text-4xl md:text-5xl font-black text-navy dark:text-white mb-6">
+            Loved by <span className="bg-clip-text text-transparent bg-gradient-to-r from-purple-light to-cyan-400">Growing Businesses</span>
           </h2>
-          <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-            Don&apos;t take our word for it. Here&apos;s what our clients have to say.
+          <p className="text-lg text-slate-600 dark:text-slate-300 max-w-2xl mx-auto">
+            See how we help founders, directors, and marketers build beautiful experiences that convert.
           </p>
         </motion.div>
 
-        <div className="max-w-3xl mx-auto relative">
-          <motion.div
-            key={current}
-            initial={{ opacity: 0, x: 50 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -50 }}
-            transition={{ duration: 0.3 }}
-          >
-            <Card className="border-0 shadow-lg bg-white dark:bg-navy-dark/80">
-              <CardContent className="p-8 md:p-12">
-                <div className="flex mb-6">
-                  {Array.from({ length: testimonials[current].rating }).map((_, i) => (
-                    <Star key={i} className="h-5 w-5 fill-yellow-400 text-yellow-400" />
-                  ))}
-                </div>
-                <blockquote className="text-lg md:text-xl text-gray-700 dark:text-gray-200 mb-8 leading-relaxed italic">
-                  &ldquo;{testimonials[current].quote}&rdquo;
-                </blockquote>
-                <div className="flex items-center">
-                  <div className="w-12 h-12 rounded-full bg-purple/20 flex items-center justify-center text-purple font-bold text-lg">
-                    {testimonials[current].name.charAt(0)}
-                  </div>
-                  <div className="ml-4">
-                    <div className="font-semibold text-navy dark:text-white">{testimonials[current].name}</div>
-                    <div className="text-sm text-gray-500 dark:text-gray-400">{testimonials[current].role}</div>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
-          </motion.div>
+        <div className="max-w-4xl mx-auto relative px-4">
+          <div className="relative min-h-[360px] md:min-h-[300px] flex items-stretch">
+            <AnimatePresence initial={false} custom={direction} mode="wait">
+              <motion.div
+                key={current}
+                custom={direction}
+                variants={variants}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.4, ease: 'easeInOut' }}
+                className="w-full flex"
+              >
+                <Card className="w-full border border-slate-200/60 dark:border-white/10 shadow-[0_15px_40px_rgba(0,0,0,0.06)] bg-white dark:bg-white/5 backdrop-blur-md rounded-2xl flex flex-col justify-between overflow-hidden">
+                  <div className="absolute top-0 left-0 w-2 h-full bg-gradient-to-b from-purple to-indigo-600" />
+                  <CardContent className="p-8 md:p-12 relative flex flex-col justify-between h-full">
+                    <div>
+                      <div className="flex mb-6 space-x-1">
+                        {Array.from({ length: 5 }).map((_, i) => (
+                          <Star 
+                            key={i} 
+                            className={`h-5 w-5 ${
+                              i < testimonials[current].rating 
+                                ? 'fill-amber-400 text-amber-400 filter drop-shadow-[0_0_4px_rgba(251,191,36,0.3)]' 
+                                : 'text-slate-300 dark:text-slate-600'
+                            }`} 
+                          />
+                        ))}
+                      </div>
+                      <blockquote className="text-lg md:text-xl font-medium text-slate-700 dark:text-slate-200 mb-8 leading-relaxed italic">
+                        &ldquo;{testimonials[current].quote}&rdquo;
+                      </blockquote>
+                    </div>
+                    
+                    <div className="flex items-center">
+                      <div className="w-12 h-12 rounded-xl bg-gradient-to-br from-purple to-indigo-600 flex items-center justify-center text-white font-extrabold text-lg shadow-md shadow-purple/20">
+                        {testimonials[current].name.charAt(0)}
+                      </div>
+                      <div className="ml-4">
+                        <div className="font-bold text-navy dark:text-white text-base md:text-lg">
+                          {testimonials[current].name}
+                        </div>
+                        <div className="text-sm font-semibold text-slate-400 dark:text-slate-400">
+                          {testimonials[current].role}
+                        </div>
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-          <div className="flex justify-center mt-8 space-x-4">
-            <button
-              onClick={prev}
-              className="p-2 rounded-full bg-white dark:bg-navy-dark border border-gray-200 dark:border-navy-light hover:bg-gray-50 dark:hover:bg-navy-light transition-colors"
-              aria-label="Previous testimonial"
-            >
-              <ChevronLeft className="h-5 w-5 text-gray-600 dark:text-gray-300" />
-            </button>
+          {/* Navigation Controls */}
+          <div className="flex flex-col sm:flex-row items-center justify-between mt-10 gap-6">
+            {/* Dots navigation */}
             <div className="flex items-center space-x-2">
               {testimonials.map((_, i) => (
                 <button
                   key={i}
-                  onClick={() => setCurrent(i)}
-                  className={`w-2.5 h-2.5 rounded-full transition-all ${
+                  onClick={() => select(i)}
+                  className={`h-2.5 rounded-full transition-all duration-300 ${
                     i === current
                       ? 'bg-purple w-8'
-                      : 'bg-gray-300 dark:bg-gray-600 hover:bg-gray-400'
+                      : 'bg-slate-300 dark:bg-slate-700 hover:bg-slate-400'
                   }`}
                   aria-label={`Go to testimonial ${i + 1}`}
                 />
               ))}
             </div>
-            <button
-              onClick={next}
-              className="p-2 rounded-full bg-white dark:bg-navy-dark border border-gray-200 dark:border-navy-light hover:bg-gray-50 dark:hover:bg-navy-light transition-colors"
-              aria-label="Next testimonial"
-            >
-              <ChevronRight className="h-5 w-5 text-gray-600 dark:text-gray-300" />
-            </button>
+
+            {/* Buttons navigation */}
+            <div className="flex items-center space-x-3">
+              <button
+                onClick={prev}
+                className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 transition-all shadow-sm hover:scale-105 active:scale-95"
+                aria-label="Previous testimonial"
+              >
+                <ChevronLeft className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+              </button>
+              <button
+                onClick={next}
+                className="p-3 rounded-xl bg-white dark:bg-white/5 border border-slate-200 dark:border-white/10 hover:bg-slate-50 dark:hover:bg-white/10 transition-all shadow-sm hover:scale-105 active:scale-95"
+                aria-label="Next testimonial"
+              >
+                <ChevronRight className="h-5 w-5 text-slate-600 dark:text-slate-300" />
+              </button>
+            </div>
           </div>
         </div>
       </div>

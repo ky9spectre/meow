@@ -6,6 +6,10 @@ const db = new PrismaClient();
 async function main() {
   console.log('🌱 Seeding database...');
 
+  // Clean existing data to avoid duplication/unique constraint errors
+  await db.testimonial.deleteMany({});
+  await db.caseStudy.deleteMany({});
+
   const adminPassword = await bcrypt.hash('admin123!@#', 12);
 
   await db.adminUser.upsert({

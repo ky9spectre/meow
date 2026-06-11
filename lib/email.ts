@@ -1,7 +1,9 @@
 import { Resend } from 'resend';
 import { env } from './env';
 
-const resend = new Resend(env.RESEND_API_KEY);
+const resend = env.RESEND_API_KEY && env.RESEND_API_KEY !== 'mock_resend_key'
+  ? new Resend(env.RESEND_API_KEY)
+  : null;
 
 export async function sendContactEmail(data: {
   name: string;
@@ -10,6 +12,17 @@ export async function sendContactEmail(data: {
   budget?: string;
   message: string;
 }): Promise<void> {
+  if (!resend) {
+    console.log('-----------------------------');
+    console.log('MOCK EMAIL: New Contact Form Submission');
+    console.log('Name:', data.name);
+    console.log('Email:', data.email);
+    if (data.phone) console.log('Phone:', data.phone);
+    if (data.budget) console.log('Budget:', data.budget);
+    console.log('Message:', data.message);
+    console.log('-----------------------------');
+    return;
+  }
   await resend.emails.send({
     from: 'Contact Form <contact@yourdomain.com>',
     to: ['hello@yourdomain.com'],
@@ -32,6 +45,16 @@ export async function sendLeadNotification(data: {
   phone?: string;
   budget?: string;
 }): Promise<void> {
+  if (!resend) {
+    console.log('-----------------------------');
+    console.log('MOCK EMAIL: New Lead Notification');
+    console.log('Name:', data.name);
+    console.log('Email:', data.email);
+    if (data.phone) console.log('Phone:', data.phone);
+    console.log('Budget:', data.budget || 'Not specified');
+    console.log('-----------------------------');
+    return;
+  }
   await resend.emails.send({
     from: 'Leads <leads@yourdomain.com>',
     to: ['sales@yourdomain.com'],
@@ -47,6 +70,14 @@ export async function sendLeadNotification(data: {
 }
 
 export async function sendConfirmationEmail(email: string, name: string): Promise<void> {
+  if (!resend) {
+    console.log('-----------------------------');
+    console.log('MOCK EMAIL: Confirmation to Client');
+    console.log('To:', email);
+    console.log('Message: Thanks for reaching out,', name);
+    console.log('-----------------------------');
+    return;
+  }
   await resend.emails.send({
     from: 'Agency <noreply@yourdomain.com>',
     to: [email],
